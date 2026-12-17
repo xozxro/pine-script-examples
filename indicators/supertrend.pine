@@ -1,0 +1,24 @@
+//@version=6
+indicator("Supertrend", overlay = true)
+
+atrLen = input.int(10, "ATR length", minval = 1)
+factor = input.float(3.0, "ATR multiplier", minval = 0.5, step = 0.5)
+
+// dir is -1 while the trend is up and 1 while it is down.
+[line, dir] = ta.supertrend(factor, atrLen)
+
+upTrend   = dir < 0
+upLine    = plot(upTrend ? line : na, "Up trend", color.teal, 2, plot.style_linebr)
+downLine  = plot(upTrend ? na : line, "Down trend", color.red, 2, plot.style_linebr)
+midPrice  = plot(hl2, "Mid price", display = display.none)
+
+fill(midPrice, upLine, color.new(color.teal, 90))
+fill(midPrice, downLine, color.new(color.red, 90))
+
+flipUp   = ta.change(dir) < 0
+flipDown = ta.change(dir) > 0
+plotshape(flipUp, "Flip up", shape.triangleup, location.belowbar, color.teal, size = size.small)
+plotshape(flipDown, "Flip down", shape.triangledown, location.abovebar, color.red, size = size.small)
+
+alertcondition(flipUp, "Supertrend up", "Supertrend turned up")
+alertcondition(flipDown, "Supertrend down", "Supertrend turned down")

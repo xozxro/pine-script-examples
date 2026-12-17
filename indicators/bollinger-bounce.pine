@@ -1,0 +1,12 @@
+//@version=6
+indicator("Bollinger bounce", overlay = true)
+len = input.int(20, "Length", minval = 2)
+mult = input.float(2.0, "Deviations", minval = 0.5, step = 0.5)
+[mid, upper, lower] = ta.bb(close, len, mult)
+bounceUp = close[1] < lower[1] and close > lower
+bounceDown = close[1] > upper[1] and close < upper
+plot(mid, "Middle", color = color.gray)
+plot(upper, "Upper", color = color.orange)
+plot(lower, "Lower", color = color.orange)
+plotshape(bounceUp, "Bounce up", shape.triangleup, location.belowbar, color.teal)
+plotshape(bounceDown, "Bounce down", shape.triangledown, location.abovebar, color.red)

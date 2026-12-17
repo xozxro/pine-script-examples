@@ -1,0 +1,26 @@
+//@version=6
+indicator("Engulfing candle", overlay = true)
+
+useFilter = input.bool(true, "Only after a move against it")
+filterLen = input.int(20, "Average length", minval = 2)
+
+avg = ta.sma(close, filterLen)
+
+prevDown = close[1] < open[1]
+prevUp   = close[1] > open[1]
+curUp    = close > open
+curDown  = close < open
+
+// The new body must cover the whole old body.
+bullEngulf = prevDown and curUp and open <= close[1] and close >= open[1]
+bearEngulf = prevUp and curDown and open >= close[1] and close <= open[1]
+
+bull = bullEngulf and (not useFilter or close[1] < avg[1])
+bear = bearEngulf and (not useFilter or close[1] > avg[1])
+
+plot(avg, "Average", color.new(color.gray, 40))
+plotshape(bull, "Bullish engulfing", shape.triangleup, location.belowbar, color.teal, size = size.small)
+plotshape(bear, "Bearish engulfing", shape.triangledown, location.abovebar, color.red, size = size.small)
+
+alertcondition(bull, "Bullish engulfing", "Bullish engulfing candle")
+alertcondition(bear, "Bearish engulfing", "Bearish engulfing candle")

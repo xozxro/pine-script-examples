@@ -1,0 +1,23 @@
+//@version=6
+strategy("RSI strategy", overlay = true, initial_capital = 10000, default_qty_type = strategy.percent_of_equity, default_qty_value = 95)
+
+rsiLen   = input.int(14, "RSI length", minval = 2)
+buyLevel = input.float(30.0, "Buy when RSI crosses up through", minval = 1, maxval = 99)
+exitLvl  = input.float(60.0, "Exit when RSI reaches", minval = 1, maxval = 99)
+stopMult = input.float(2.5, "Stop distance in ATRs", minval = 0.5, step = 0.5)
+
+rsiVal = ta.rsi(close, rsiLen)
+atrVal = ta.atr(14)
+
+enter = ta.crossover(rsiVal, buyLevel)
+if enter and strategy.position_size == 0
+    strategy.entry("Long", strategy.long)
+
+// While the trade is open, the stop sits a few ATRs under the average entry price, using the latest ATR.
+if strategy.position_size > 0
+    strategy.exit("Stop", "Long", stop = strategy.position_avg_price - stopMult * atrVal)
+
+if strategy.position_size > 0 and rsiVal >= exitLvl
+    strategy.close("Long")
+
+plotshape(enter, "Buy signal", shape.triangleup, location.belowbar, color.teal)

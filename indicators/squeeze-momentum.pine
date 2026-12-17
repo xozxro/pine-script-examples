@@ -1,0 +1,27 @@
+//@version=6
+indicator("Squeeze momentum", overlay = false)
+
+len    = input.int(20, "Length", minval = 5)
+bbMult = input.float(2.0, "Bollinger multiplier", minval = 0.5, step = 0.25)
+kcMult = input.float(1.5, "Keltner multiplier", minval = 0.5, step = 0.25)
+
+basis   = ta.sma(close, len)
+bbSpan  = bbMult * ta.stdev(close, len)
+kcSpan  = kcMult * ta.atr(len)
+
+// Squeeze on: the Bollinger Bands sit inside the Keltner Channel.
+squeezeOn  = bbSpan < kcSpan
+squeezeOff = not squeezeOn
+
+// Momentum: the close against the middle of its range and its average, fitted to a line.
+rangeMid = (ta.highest(high, len) + ta.lowest(low, len)) / 2
+momentum = ta.linreg(close - (rangeMid + basis) / 2, len, 0)
+
+up      = momentum >= 0
+growing = momentum > momentum[1]
+barTone = up ? (growing ? color.teal : color.new(color.teal, 60)) : (growing ? color.new(color.red, 60) : color.red)
+
+plot(momentum, "Momentum", barTone, 1, plot.style_columns)
+plot(0, "Squeeze", squeezeOn ? color.gray : color.teal, 3, plot.style_circles)
+
+alertcondition(squeezeOn[1] and squeezeOff, "Squeeze fired", "The squeeze just released")

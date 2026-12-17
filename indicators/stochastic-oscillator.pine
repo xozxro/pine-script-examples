@@ -1,0 +1,12 @@
+//@version=6
+indicator("Stochastic oscillator")
+kLen = input.int(14, "%K length", minval = 1)
+smoothK = input.int(3, "%K smoothing", minval = 1)
+dLen = input.int(3, "%D length", minval = 1)
+rawK = ta.stoch(close, high, low, kLen)
+k = ta.sma(rawK, smoothK)
+d = ta.sma(k, dLen)
+plot(k, "%K", color = color.blue)
+plot(d, "%D", color = color.orange)
+hline(80, "Upper line")
+hline(20, "Lower line")

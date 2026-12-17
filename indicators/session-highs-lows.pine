@@ -1,0 +1,39 @@
+//@version=6
+indicator("Session highs and lows", overlay = true)
+
+session = input.session("0300-0900", "Custom session")
+tz      = input.string("America/New_York", "Time zone")
+
+newDay = timeframe.change("D")
+inSess = not na(time(timeframe.period, session, tz))
+
+var float dayHigh  = na
+var float dayLow   = na
+var float prevHigh = na
+var float prevLow  = na
+var float sessHigh = na
+var float sessLow  = na
+
+if newDay
+    prevHigh := dayHigh
+    prevLow := dayLow
+    dayHigh := high
+    dayLow := low
+else
+    dayHigh := na(dayHigh) ? high : math.max(dayHigh, high)
+    dayLow  := na(dayLow) ? low : math.min(dayLow, low)
+
+// The custom session starts fresh each time it opens.
+if inSess and not inSess[1]
+    sessHigh := high
+    sessLow := low
+else if inSess
+    sessHigh := math.max(sessHigh, high)
+    sessLow  := math.min(sessLow, low)
+
+plot(prevHigh, "Previous day high", color.teal, 2, plot.style_linebr)
+plot(prevLow, "Previous day low", color.red, 2, plot.style_linebr)
+plot(dayHigh, "Day high", color.new(color.teal, 50), 1, plot.style_linebr)
+plot(dayLow, "Day low", color.new(color.red, 50), 1, plot.style_linebr)
+plot(sessHigh, "Session high", color.blue, 1, plot.style_circles)
+plot(sessLow, "Session low", color.orange, 1, plot.style_circles)

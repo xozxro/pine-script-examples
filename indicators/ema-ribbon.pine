@@ -1,0 +1,31 @@
+//@version=6
+indicator("EMA ribbon", overlay = true)
+
+l1 = input.int(8, "EMA 1", minval = 1)
+l2 = input.int(13, "EMA 2", minval = 1)
+l3 = input.int(21, "EMA 3", minval = 1)
+l4 = input.int(34, "EMA 4", minval = 1)
+l5 = input.int(55, "EMA 5", minval = 1)
+l6 = input.int(89, "EMA 6", minval = 1)
+
+e1 = ta.ema(close, l1)
+e2 = ta.ema(close, l2)
+e3 = ta.ema(close, l3)
+e4 = ta.ema(close, l4)
+e5 = ta.ema(close, l5)
+e6 = ta.ema(close, l6)
+
+// Fully stacked: each faster line is on the right side of the next slower one.
+stackedUp   = e1 > e2 and e2 > e3 and e3 > e4 and e4 > e5 and e5 > e6
+stackedDown = e1 < e2 and e2 < e3 and e3 < e4 and e4 < e5 and e5 < e6
+
+plot(e1, "EMA 1", color.new(color.teal, 0))
+plot(e2, "EMA 2", color.new(color.teal, 20))
+plot(e3, "EMA 3", color.new(color.teal, 40))
+plot(e4, "EMA 4", color.new(color.orange, 40))
+plot(e5, "EMA 5", color.new(color.orange, 20))
+plot(e6, "EMA 6", color.new(color.orange, 0))
+
+bgcolor(stackedUp ? color.new(color.teal, 92) : stackedDown ? color.new(color.red, 92) : na)
+alertcondition(stackedUp and not stackedUp[1], "Ribbon up", "EMA ribbon stacked up")
+alertcondition(stackedDown and not stackedDown[1], "Ribbon down", "EMA ribbon stacked down")

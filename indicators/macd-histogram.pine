@@ -1,0 +1,11 @@
+//@version=6
+indicator("MACD histogram")
+fastLen = input.int(12, "Fast length", minval = 2)
+slowLen = input.int(26, "Slow length", minval = 3)
+sigLen = input.int(9, "Signal length", minval = 2)
+[macdLine, signalLine, hist] = ta.macd(close, fastLen, slowLen, sigLen)
+growing = hist > hist[1]
+col = hist >= 0 ? (growing ? color.teal : color.new(color.teal, 65)) : (growing ? color.new(color.red, 65) : color.red)
+plot(hist, "Histogram", color = col, style = plot.style_columns)
+plot(macdLine, "MACD", color = color.blue)
+plot(signalLine, "Signal", color = color.orange)

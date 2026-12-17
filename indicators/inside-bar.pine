@@ -1,0 +1,24 @@
+//@version=6
+indicator("Inside bar", overlay = true)
+
+inside = high < high[1] and low > low[1]
+
+// The mother bar is the last bar that wasn't inside. It resets whenever a normal bar closes.
+var float motherHigh = na
+var float motherLow  = na
+if not inside
+    motherHigh := high
+    motherLow  := low
+
+// A break is a close beyond the mother bar while the previous bar was still inside.
+breakUp   = inside[1] and close > motherHigh[1]
+breakDown = inside[1] and close < motherLow[1]
+
+barcolor(inside ? color.yellow : na)
+plot(inside ? motherHigh : na, "Mother high", color.teal, 2, plot.style_linebr)
+plot(inside ? motherLow : na, "Mother low", color.red, 2, plot.style_linebr)
+plotshape(breakUp, "Break up", shape.triangleup, location.belowbar, color.teal)
+plotshape(breakDown, "Break down", shape.triangledown, location.abovebar, color.red)
+
+alertcondition(breakUp, "Inside bar break up", "Closed above the mother bar's high")
+alertcondition(breakDown, "Inside bar break down", "Closed below the mother bar's low")

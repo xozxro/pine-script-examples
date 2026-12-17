@@ -1,0 +1,25 @@
+//@version=6
+indicator("Ichimoku Cloud", overlay = true)
+
+tenkanLen = input.int(9, "Tenkan (conversion) length", minval = 1)
+kijunLen  = input.int(26, "Kijun (base) length", minval = 1)
+spanBLen  = input.int(52, "Span B length", minval = 1)
+shift     = input.int(26, "Cloud shift", minval = 1)
+
+// Midpoint of the highest high and lowest low over the last 'len' bars.
+mid(len) =>
+    (ta.highest(high, len) + ta.lowest(low, len)) / 2
+
+tenkan = mid(tenkanLen)
+kijun  = mid(kijunLen)
+spanA  = (tenkan + kijun) / 2
+spanB  = mid(spanBLen)
+
+plot(tenkan, "Tenkan", color.blue)
+plot(kijun, "Kijun", color.red)
+plot(close, "Chikou", color.gray, offset = -shift + 1)
+
+// The two spans are drawn 'shift' bars into the future to form the cloud.
+sa = plot(spanA, "Span A", color.new(color.teal, 40), offset = shift - 1)
+sb = plot(spanB, "Span B", color.new(color.red, 40), offset = shift - 1)
+fill(sa, sb, spanA >= spanB ? color.new(color.teal, 85) : color.new(color.red, 85))

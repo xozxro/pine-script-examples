@@ -1,0 +1,25 @@
+//@version=6
+indicator("Keltner Channel", overlay = true)
+
+emaLen = input.int(20, "EMA length", minval = 1)
+atrLen = input.int(10, "ATR length", minval = 1)
+mult   = input.float(2.0, "ATR multiplier", minval = 0.5, step = 0.25)
+
+basis = ta.ema(close, emaLen)
+spread = ta.atr(atrLen)
+upper = basis + mult * spread
+lower = basis - mult * spread
+
+pUpper = plot(upper, "Upper", color.teal)
+pLower = plot(lower, "Lower", color.red)
+plot(basis, "Basis", color.orange)
+fill(pUpper, pLower, color.new(color.gray, 92))
+
+// Mark the first close outside the channel, not every bar of a run.
+outUp   = close > upper and not (close[1] > upper[1])
+outDown = close < lower and not (close[1] < lower[1])
+plotshape(outUp, "Close above", shape.triangleup, location.belowbar, color.teal, size = size.small)
+plotshape(outDown, "Close below", shape.triangledown, location.abovebar, color.red, size = size.small)
+
+alertcondition(outUp, "Keltner break up", "Closed above the Keltner Channel")
+alertcondition(outDown, "Keltner break down", "Closed below the Keltner Channel")

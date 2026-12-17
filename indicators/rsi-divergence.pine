@@ -1,0 +1,39 @@
+//@version=6
+indicator("RSI divergence", overlay = true)
+
+len   = input.int(14, "RSI length", minval = 2)
+left  = input.int(5, "Pivot bars left", minval = 1)
+right = input.int(5, "Pivot bars right", minval = 1)
+
+rsiVal = ta.rsi(close, len)
+
+// A pivot needs bars on both sides, so it is only known 'right' bars after it formed.
+rsiLow  = ta.pivotlow(rsiVal, left, right)
+rsiHigh = ta.pivothigh(rsiVal, left, right)
+
+var float prevLowRsi  = na
+var float prevLowPx   = na
+var float prevHighRsi = na
+var float prevHighPx  = na
+
+bull = false
+bear = false
+
+if not na(rsiLow)
+    pxLow = low[right]
+    bull := not na(prevLowRsi) and pxLow < prevLowPx and rsiLow > prevLowRsi
+    prevLowRsi := rsiLow
+    prevLowPx  := pxLow
+
+if not na(rsiHigh)
+    pxHigh = high[right]
+    bear := not na(prevHighRsi) and pxHigh > prevHighPx and rsiHigh < prevHighRsi
+    prevHighRsi := rsiHigh
+    prevHighPx  := pxHigh
+
+// Draw the marker on the pivot bar itself, 'right' bars back.
+plotshape(bull, "Bullish divergence", shape.triangleup, location.belowbar, color.teal, offset = -right)
+plotshape(bear, "Bearish divergence", shape.triangledown, location.abovebar, color.red, offset = -right)
+
+alertcondition(bull, "Bullish RSI divergence", "Bullish RSI divergence confirmed")
+alertcondition(bear, "Bearish RSI divergence", "Bearish RSI divergence confirmed")

@@ -1,0 +1,25 @@
+//@version=6
+strategy("Mean reversion", overlay = false, initial_capital = 10000, default_qty_type = strategy.percent_of_equity, default_qty_value = 95)
+
+len      = input.int(20, "Average length", minval = 5)
+entryZ   = input.float(2.0, "Buy below minus this z-score", minval = 0.5, step = 0.25)
+maxBars  = input.int(10, "Time stop in bars", minval = 1)
+
+basis = ta.sma(close, len)
+spread = ta.stdev(close, len)
+z = spread > 0 ? (close - basis) / spread : 0.0
+
+// Count the bars since the entry.
+var int held = 0
+held := strategy.position_size > 0 ? held + 1 : 0
+
+if z < -entryZ and strategy.position_size == 0
+    strategy.entry("Long", strategy.long)
+
+if strategy.position_size > 0 and (z >= 0 or held >= maxBars)
+    strategy.close("Long")
+
+plot(z, "Z-score", color.blue)
+hline(0, "Mean", color.gray)
+hline(-entryZ, "Buy level", color.teal)
+hline(entryZ, "Stretched up", color.red)

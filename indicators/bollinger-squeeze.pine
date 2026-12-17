@@ -1,0 +1,28 @@
+//@version=6
+indicator("Bollinger squeeze", overlay = true)
+
+len      = input.int(20, "Band length", minval = 2)
+mult     = input.float(2.0, "Band multiplier", minval = 0.5, step = 0.5)
+lookback = input.int(120, "Squeeze lookback", minval = 10)
+slack    = input.float(10.0, "Tolerance %", minval = 0.0)
+
+[mid, upper, lower] = ta.bb(close, len, mult)
+width = ta.bbw(close, len, mult)
+
+// Squeeze: width is within 'slack' percent of its lowest value in the lookback.
+narrow  = ta.lowest(width, lookback)
+squeeze = width <= narrow * (1 + slack / 100)
+
+// Close outside the bands on the bar right after the squeeze ends.
+wasSqueezed = squeeze[1] and not squeeze
+breakUp   = wasSqueezed and close > upper
+breakDown = wasSqueezed and close < lower
+
+p1 = plot(upper, "Upper band", color.gray)
+p2 = plot(lower, "Lower band", color.gray)
+plot(mid, "Basis", color.orange)
+fill(p1, p2, squeeze ? color.new(color.yellow, 80) : color.new(color.gray, 94))
+bgcolor(squeeze ? color.new(color.yellow, 90) : na)
+
+plotshape(breakUp, "Breakout up", shape.triangleup, location.belowbar, color.teal)
+plotshape(breakDown, "Breakout down", shape.triangledown, location.abovebar, color.red)

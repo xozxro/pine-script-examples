@@ -1,0 +1,11 @@
+//@version=6
+indicator("9 20 EMA pullback", overlay = true)
+fastLen = input.int(9, "Fast EMA", minval = 2)
+slowLen = input.int(20, "Slow EMA", minval = 3)
+fast = ta.ema(close, fastLen)
+slow = ta.ema(close, slowLen)
+trendUp = fast > slow
+pullback = trendUp and low <= fast and close > fast
+plot(fast, "Fast EMA", color = color.teal, linewidth = 2)
+plot(slow, "Slow EMA", color = color.orange, linewidth = 2)
+plotshape(pullback, "Pullback", shape.triangleup, location.belowbar, color.teal)

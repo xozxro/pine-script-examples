@@ -1,0 +1,31 @@
+//@version=6
+indicator("VWAP bands", overlay = true)
+
+mult = input.float(2.0, "Band multiplier", minval = 0.5, step = 0.5)
+
+newDay = timeframe.change("D")
+
+var float sumPV  = 0.0
+var float sumV   = 0.0
+var float sumP2V = 0.0
+
+// Start again at the first bar of the day.
+if newDay
+    sumPV  := 0.0
+    sumV   := 0.0
+    sumP2V := 0.0
+
+price = hlc3
+sumPV  += price * volume
+sumV   += volume
+sumP2V += price * price * volume
+
+vwapVal = sumV > 0 ? sumPV / sumV : price
+// Variance of price around VWAP, weighted by volume.
+variance = sumV > 0 ? math.max(sumP2V / sumV - vwapVal * vwapVal, 0.0) : 0.0
+spread = math.sqrt(variance)
+
+plot(vwapVal, "VWAP", color.orange, 2)
+upper = plot(vwapVal + mult * spread, "Upper band", color.gray)
+lower = plot(vwapVal - mult * spread, "Lower band", color.gray)
+fill(upper, lower, color.new(color.gray, 92))

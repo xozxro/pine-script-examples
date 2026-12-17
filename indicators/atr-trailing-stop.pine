@@ -1,0 +1,35 @@
+//@version=6
+indicator("ATR trailing stop", overlay = true)
+
+atrLen = input.int(14, "ATR length", minval = 1)
+mult   = input.float(3.0, "ATR multiplier", minval = 0.5, step = 0.5)
+
+dist = mult * ta.atr(atrLen)
+
+var float stop = na
+var bool  long = true
+
+if na(stop)
+    stop := close - dist
+else if long
+    // Long: the stop only ever moves up.
+    stop := math.max(stop, close - dist)
+    if close < stop
+        long := false
+        stop := close + dist
+else
+    // Short: the stop only ever moves down.
+    stop := math.min(stop, close + dist)
+    if close > stop
+        long := true
+        stop := close - dist
+
+flipUp   = long and not long[1]
+flipDown = not long and long[1]
+
+plot(stop, "Trailing stop", long ? color.teal : color.red, 2, plot.style_linebr)
+plotshape(flipUp, "Turned long", shape.triangleup, location.belowbar, color.teal)
+plotshape(flipDown, "Turned short", shape.triangledown, location.abovebar, color.red)
+
+alertcondition(flipUp, "ATR stop long", "ATR trailing stop turned long")
+alertcondition(flipDown, "ATR stop short", "ATR trailing stop turned short")

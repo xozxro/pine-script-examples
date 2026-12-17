@@ -1,0 +1,17 @@
+//@version=6
+strategy("MACD crossover", initial_capital = 10000, default_qty_type = strategy.percent_of_equity, default_qty_value = 95)
+mode = input.string("Signal cross", "Entry rule", options = ["Signal cross", "Zero line cross"])
+[macdLine, signalLine, hist] = ta.macd(close, 12, 26, 9)
+sigUp = ta.crossover(macdLine, signalLine)
+sigDown = ta.crossunder(macdLine, signalLine)
+zeroUp = ta.crossover(macdLine, 0)
+zeroDown = ta.crossunder(macdLine, 0)
+buy = mode == "Signal cross" ? sigUp : zeroUp
+sell = mode == "Signal cross" ? sigDown : zeroDown
+if buy
+    strategy.entry("Long", strategy.long)
+if sell
+    strategy.close("Long")
+plot(macdLine, "MACD", color = color.blue)
+plot(signalLine, "Signal", color = color.orange)
+hline(0, "Zero")

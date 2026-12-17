@@ -1,0 +1,40 @@
+//@version=6
+indicator("Opening range breakout", overlay = true)
+
+session = input.session("0930-0945", "Opening range window")
+tz      = input.string("America/New_York", "Time zone")
+
+inRange = not na(time(timeframe.period, session, tz))
+newDay  = timeframe.change("D")
+
+var float orHigh = na
+var float orLow  = na
+var bool  brokeUp = false
+var bool  brokeDown = false
+
+if newDay
+    orHigh := na
+    orLow := na
+    brokeUp := false
+    brokeDown := false
+
+// While the window is open, widen the range.
+if inRange
+    orHigh := na(orHigh) ? high : math.max(orHigh, high)
+    orLow  := na(orLow) ? low : math.min(orLow, low)
+
+rangeDone = not inRange and not na(orHigh)
+upNow   = rangeDone and not brokeUp and close > orHigh
+downNow = rangeDone and not brokeDown and close < orLow
+if upNow
+    brokeUp := true
+if downNow
+    brokeDown := true
+
+plot(orHigh, "Range high", color.teal, 2, plot.style_linebr)
+plot(orLow, "Range low", color.red, 2, plot.style_linebr)
+plotshape(upNow, "Break up", shape.triangleup, location.belowbar, color.teal)
+plotshape(downNow, "Break down", shape.triangledown, location.abovebar, color.red)
+
+alertcondition(upNow, "Opening range break up", "Closed above the opening range")
+alertcondition(downNow, "Opening range break down", "Closed below the opening range")

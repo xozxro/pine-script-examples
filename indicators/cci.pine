@@ -1,0 +1,26 @@
+//@version=6
+indicator("CCI", overlay = false)
+
+len   = input.int(20, "CCI length", minval = 2)
+level = input.float(100.0, "Band level", minval = 20)
+
+cciVal = ta.cci(hlc3, len)
+
+plot(cciVal, "CCI", color.blue)
+hTop  = hline(level, "Upper band", color.gray)
+hMid  = hline(0, "Zero", color.new(color.gray, 50))
+hBot  = hline(-level, "Lower band", color.gray)
+fill(hTop, hBot, color.new(color.gray, 94))
+
+// Back inside the band after a stretch: a possible reversal.
+backDown = ta.crossunder(cciVal, level)
+backUp   = ta.crossover(cciVal, -level)
+plotshape(backUp, "Back above lower band", shape.triangleup, location.bottom, color.teal, size = size.small)
+plotshape(backDown, "Back below upper band", shape.triangledown, location.top, color.red, size = size.small)
+
+zeroUp = ta.crossover(cciVal, 0)
+zeroDown = ta.crossunder(cciVal, 0)
+bgcolor(zeroUp ? color.new(color.teal, 85) : zeroDown ? color.new(color.red, 85) : na)
+
+alertcondition(backUp, "CCI back above lower", "CCI crossed back above the lower band")
+alertcondition(backDown, "CCI back below upper", "CCI crossed back below the upper band")

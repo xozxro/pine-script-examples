@@ -1,0 +1,29 @@
+//@version=6
+indicator("Stochastic RSI", overlay = false)
+
+rsiLen   = input.int(14, "RSI length", minval = 2)
+stochLen = input.int(14, "Stochastic length", minval = 2)
+smoothK  = input.int(3, "Smooth K", minval = 1)
+smoothD  = input.int(3, "Smooth D", minval = 1)
+upperLvl = input.float(80.0, "Overbought")
+lowerLvl = input.float(20.0, "Oversold")
+
+rsiVal = ta.rsi(close, rsiLen)
+// Where RSI sits inside its own range, from 0 to 100.
+raw = ta.stoch(rsiVal, rsiVal, rsiVal, stochLen)
+k = ta.sma(raw, smoothK)
+d = ta.sma(k, smoothD)
+
+plot(k, "K", color.blue)
+plot(d, "D", color.orange)
+hTop = hline(upperLvl, "Overbought", color.gray)
+hBot = hline(lowerLvl, "Oversold", color.gray)
+fill(hTop, hBot, color.new(color.gray, 94))
+
+buy  = ta.crossover(k, d) and k < lowerLvl
+sell = ta.crossunder(k, d) and k > upperLvl
+plotshape(buy, "Buy zone cross", shape.circle, location.bottom, color.teal, size = size.tiny)
+plotshape(sell, "Sell zone cross", shape.circle, location.top, color.red, size = size.tiny)
+
+alertcondition(buy, "StochRSI buy", "StochRSI K crossed above D in the oversold zone")
+alertcondition(sell, "StochRSI sell", "StochRSI K crossed below D in the overbought zone")

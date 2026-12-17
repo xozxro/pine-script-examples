@@ -1,0 +1,23 @@
+//@version=6
+indicator("Heikin-Ashi", overlay = false)
+
+haClose = (open + high + low + close) / 4
+
+// Each open depends on the last candle's open and close, so it needs its own memory.
+var float haOpen = na
+haOpen := na(haOpen) ? (open + close) / 2 : (haOpen + haClose[1]) / 2
+
+haHigh = math.max(high, math.max(haOpen, haClose))
+haLow  = math.min(low, math.min(haOpen, haClose))
+
+bullish = haClose >= haOpen
+tint = bullish ? color.teal : color.red
+plotcandle(haOpen, haHigh, haLow, haClose, "Heikin-Ashi", tint, tint, bordercolor = tint)
+
+turnedUp   = bullish and not bullish[1]
+turnedDown = not bullish and bullish[1]
+plotshape(turnedUp, "Turned up", shape.triangleup, location.bottom, color.teal, size = size.tiny)
+plotshape(turnedDown, "Turned down", shape.triangledown, location.top, color.red, size = size.tiny)
+
+alertcondition(turnedUp, "Heikin-Ashi up", "Heikin-Ashi candle turned up")
+alertcondition(turnedDown, "Heikin-Ashi down", "Heikin-Ashi candle turned down")

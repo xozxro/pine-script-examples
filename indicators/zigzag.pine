@@ -1,0 +1,40 @@
+//@version=6
+indicator("ZigZag", overlay = true, max_lines_count = 500)
+
+left  = input.int(5, "Bars to the left", minval = 1)
+right = input.int(5, "Bars to the right", minval = 1)
+
+ph = ta.pivothigh(high, left, right)
+pl = ta.pivotlow(low, left, right)
+
+var int   dir    = 0
+var float curPx  = na
+var int   curBar = na
+var line  seg    = na
+
+// The newest confirmed swing, if there is one on this bar.
+candPx  = not na(ph) ? ph : pl
+candDir = not na(ph) ? 1 : not na(pl) ? -1 : 0
+candBar = bar_index - right
+
+if candDir != 0
+    if dir == 0
+        dir := candDir
+        curPx := candPx
+        curBar := candBar
+    else if dir == candDir
+        // Same side again: only move the end of the line if this swing is more extreme.
+        if (dir == 1 and candPx > curPx) or (dir == -1 and candPx < curPx)
+            curPx := candPx
+            curBar := candBar
+            if not na(seg)
+                line.set_xy2(seg, curBar, curPx)
+    else
+        // The other side: close this leg and start the next.
+        seg := line.new(curBar, curPx, candBar, candPx, color = candDir == 1 ? color.teal : color.red, width = 2)
+        dir := candDir
+        curPx := candPx
+        curBar := candBar
+
+plotshape(not na(ph), "Swing high", shape.circle, location.abovebar, color.new(color.red, 40), offset = -right, size = size.tiny)
+plotshape(not na(pl), "Swing low", shape.circle, location.belowbar, color.new(color.teal, 40), offset = -right, size = size.tiny)

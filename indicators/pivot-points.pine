@@ -1,0 +1,42 @@
+//@version=6
+indicator("Pivot points", overlay = true)
+
+newDay = timeframe.change("D")
+
+// The running high, low and close of the day so far.
+var float dayHigh  = na
+var float dayLow   = na
+var float dayClose = na
+
+// The levels, held for the whole next day.
+var float pivot = na
+var float r1 = na
+var float r2 = na
+var float r3 = na
+var float s1 = na
+var float s2 = na
+var float s3 = na
+
+if newDay and not na(dayHigh)
+    rng = dayHigh - dayLow
+    pivot := (dayHigh + dayLow + dayClose) / 3
+    r1 := 2 * pivot - dayLow
+    s1 := 2 * pivot - dayHigh
+    r2 := pivot + rng
+    s2 := pivot - rng
+    r3 := dayHigh + 2 * (pivot - dayLow)
+    s3 := dayLow - 2 * (dayHigh - pivot)
+    dayHigh := high
+    dayLow := low
+else
+    dayHigh := na(dayHigh) ? high : math.max(dayHigh, high)
+    dayLow  := na(dayLow) ? low : math.min(dayLow, low)
+dayClose := close
+
+plot(pivot, "Pivot", color.orange, 2, plot.style_linebr)
+plot(r1, "R1", color.teal, 1, plot.style_linebr)
+plot(r2, "R2", color.teal, 1, plot.style_linebr)
+plot(r3, "R3", color.teal, 1, plot.style_linebr)
+plot(s1, "S1", color.red, 1, plot.style_linebr)
+plot(s2, "S2", color.red, 1, plot.style_linebr)
+plot(s3, "S3", color.red, 1, plot.style_linebr)
